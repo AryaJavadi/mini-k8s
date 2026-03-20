@@ -2,7 +2,7 @@
 
 A Rust daemon that orchestrates Docker containers across isolated subnets with proxy-based cross-subnet routing, topology-enforced firewall rules, service discovery via environment variables, and a self-healing reconciliation loop. Built as a ground-up model of how distributed compute clusters manage networking — containers as pods, bridge networks as subnets, nginx as a WireGuard-style relay.
 
-> **Demo video:** `MiniK8sNetwork.mp4` (in root directory) — shows cluster bring-up, traffic flow, firewall enforcement, and self-healing live.
+<video src="MiniK8sNetwork.mp4" controls width="100%"></video>
 
 ---
 

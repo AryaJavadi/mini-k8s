@@ -1,0 +1,34 @@
+# This is a reference template. The actual config is generated at runtime
+# by proxy::generate_proxy_config() in src/proxy.rs.
+#
+# Structure:
+#
+# worker_processes 1;
+# events { worker_connections 1024; }
+#
+# stream {
+#     upstream <pod-name>-<replica> {
+#         server <pod-ip>:<pod-port>;
+#     }
+#
+#     server {
+#         listen <assigned-port>;
+#         proxy_pass <pod-name>-<replica>;
+#     }
+# }
+#
+# Port assignments are deterministic (PROXY_BASE_PORT=9000, incremented per pod/replica)
+# and injected into each pod via MINI_K8S_<POD>_<REPLICA>_VIA_PROXY=<proxy-ip>:<port>.
+worker_processes 1;
+events { worker_connections 1024; }
+
+stream {
+    upstream pod-d-0 {
+        server 172.22.0.X:80;
+    }
+
+    server {
+        listen 9000;
+        proxy_pass pod-d-0;
+    }
+}

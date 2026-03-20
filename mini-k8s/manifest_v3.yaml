@@ -1,0 +1,53 @@
+cluster:
+  name: exa-v3
+
+subnets:
+  - name: subnet-1
+    cidr: 172.30.0.0/24
+  - name: subnet-2
+    cidr: 172.31.0.0/24
+  - name: subnet-3
+    cidr: 172.32.0.0/24
+
+pods:
+  - name: pod-a
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-1
+    replicas: 2
+    autoscale:
+      max_replicas: 5
+      target_rps: 50
+
+  - name: pod-b
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-1
+    replicas: 1
+
+  - name: pod-c
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-2
+    replicas: 2
+
+  - name: pod-d
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-3
+    replicas: 1
+
+firewall:
+  - deny:
+      from: subnet-2
+      to: subnet-3
+  - deny:
+      from: subnet-3
+      to: subnet-2
+
+proxy:
+  image: nginx:latest
+  subnets:
+    - subnet-1
+    - subnet-2
+    - subnet-3

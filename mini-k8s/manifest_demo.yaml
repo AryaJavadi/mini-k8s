@@ -1,0 +1,54 @@
+cluster:
+  name: exa-demo
+
+subnets:
+  - name: subnet-1
+    cidr: 172.30.0.0/24
+  - name: subnet-2
+    cidr: 172.31.0.0/24
+  - name: subnet-3
+    cidr: 172.32.0.0/24
+
+pods:
+  # subnet-1: two replicas of pod-a, one of pod-b
+  - name: pod-a
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-1
+    replicas: 2
+
+  - name: pod-b
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-1
+    replicas: 1
+
+  # subnet-2: two replicas of pod-c
+  - name: pod-c
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-2
+    replicas: 2
+
+  # subnet-3: one replica of pod-d (firewalled from subnet-2)
+  - name: pod-d
+    image: mini-k8s-demo:latest
+    command: ["echo_server"]
+    subnet: subnet-3
+    replicas: 1
+
+# subnet-2 and subnet-3 cannot communicate directly or via proxy.
+firewall:
+  - deny:
+      from: subnet-2
+      to: subnet-3
+  - deny:
+      from: subnet-3
+      to: subnet-2
+
+proxy:
+  image: nginx:latest
+  subnets:
+    - subnet-1
+    - subnet-2
+    - subnet-3

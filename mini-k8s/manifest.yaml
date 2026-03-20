@@ -1,0 +1,48 @@
+cluster:
+  name: exa-local
+
+subnets:
+  - name: subnet-1
+    cidr: 172.20.0.0/24
+  - name: subnet-2
+    cidr: 172.21.0.0/24
+  - name: subnet-3
+    cidr: 172.22.0.0/24
+
+pods:
+  - name: pod-a
+    image: alpine:latest
+    command: ["sh", "-c", "while true; do echo pod-a-$HOSTNAME alive; sleep 5; done"]
+    subnet: subnet-1
+    replicas: 2
+  - name: pod-b
+    image: alpine:latest
+    command: ["sh", "-c", "while true; do echo pod-b alive; sleep 5; done"]
+    subnet: subnet-1
+    replicas: 1
+  - name: pod-c
+    image: alpine:latest
+    command: ["sh", "-c", "while true; do echo pod-c alive; sleep 5; done"]
+    subnet: subnet-2
+    replicas: 2
+  - name: pod-d
+    image: alpine:latest
+    command: ["sh", "-c", "while true; do echo pod-d alive; sleep 5; done"]
+    subnet: subnet-3
+    replicas: 1
+
+firewall:
+  - deny:
+      from: subnet-2
+      to: subnet-3
+  - deny:
+      from: subnet-3
+      to: subnet-2
+
+proxy:
+  image: nginx:latest
+  subnets:
+    - subnet-1
+    - subnet-2
+    - subnet-3
+  listen_port: 8080

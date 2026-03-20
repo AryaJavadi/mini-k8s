@@ -1,0 +1,51 @@
+cluster:
+  name: exa-multi
+  nodes:
+    - name: node-1
+      public_ip: 34.208.1.111
+      private_ip: 172.31.64.230
+    - name: node-2
+      public_ip: 44.254.160.105
+      private_ip: 172.31.64.84
+    - name: node-3
+      public_ip: 35.163.204.82
+      private_ip: 172.31.64.138
+
+subnets:
+  - name: subnet-1
+    cidr: 172.20.0.0/24
+  - name: subnet-2
+    cidr: 172.21.0.0/24
+  - name: subnet-3
+    cidr: 172.22.0.0/24
+
+pods:
+  - name: pod-a
+    image: mini-k8s-demo:latest
+    subnet: subnet-1
+    replicas: 3          # replica-0 → node-1, replica-1 → node-2, replica-2 → node-3
+
+  - name: pod-b
+    image: mini-k8s-demo:latest
+    subnet: subnet-1
+    replicas: 3
+
+  - name: pod-c
+    image: mini-k8s-demo:latest
+    subnet: subnet-2
+    replicas: 3
+
+  - name: pod-d
+    image: mini-k8s-demo:latest
+    subnet: subnet-3
+    replicas: 3
+
+firewall:
+  - deny:
+      from: subnet-2
+      to: subnet-3
+
+proxy:
+  image: nginx:alpine
+  subnets: [subnet-1, subnet-2, subnet-3]
+  listen_port: 8080
